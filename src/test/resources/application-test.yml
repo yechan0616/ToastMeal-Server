@@ -3,6 +3,9 @@ springdoc:
     enabled: true
 
 app:
+  tray:
+    base-url: http://gemini.test
+    api-key: test-key
   school:
     sync-on-startup: false
   neis:
