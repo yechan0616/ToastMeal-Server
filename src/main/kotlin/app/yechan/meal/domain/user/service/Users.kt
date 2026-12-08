@@ -66,6 +66,10 @@ class Users(
     fun get(id: UUID): UserResponse = require(id).toResponse()
 
     @Transactional(readOnly = true)
+    fun nicknames(ids: Collection<UUID>): Map<UUID, String> =
+        if (ids.isEmpty()) emptyMap() else users.findAllById(ids.toSet()).associate { it.id to it.nickname }
+
+    @Transactional(readOnly = true)
     fun requireSchoolId(id: UUID): UUID =
         require(id).schoolId ?: throw BusinessException(UserErrorCode.USER_SCHOOL_REQUIRED)
 
