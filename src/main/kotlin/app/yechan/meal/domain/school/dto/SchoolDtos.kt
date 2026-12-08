@@ -11,6 +11,12 @@ data class SchoolResponse(
     val address: String?,
 )
 
+data class SchoolCodes(
+    val id: UUID,
+    val officeCode: String,
+    val neisCode: String,
+)
+
 data class SchoolUpsert(
     val neisCode: String,
     val officeCode: String,

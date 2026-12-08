@@ -10,12 +10,13 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.MockMvc
 import tools.jackson.databind.json.JsonMapper
+import java.time.Instant
 import java.util.UUID
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfiguration::class, FakeNeisConfiguration::class)
+@Import(TestcontainersConfiguration::class, FakeNeisConfiguration::class, MutableClockConfiguration::class)
 abstract class IntegrationTest {
     @Autowired
     protected lateinit var mockMvc: MockMvc
@@ -29,6 +30,12 @@ abstract class IntegrationTest {
     @Autowired
     protected lateinit var fakeNeisSchools: FakeNeisSchoolClient
 
+    @Autowired
+    protected lateinit var fakeNeisMeals: FakeNeisMealClient
+
+    @Autowired
+    protected lateinit var clock: MutableClock
+
     @BeforeEach
     fun cleanDatabase() {
         val tables =
@@ -41,6 +48,8 @@ abstract class IntegrationTest {
             )
         if (tables.isNotEmpty()) jdbc.execute("truncate table ${tables.joinToString()} cascade")
         fakeNeisSchools.reset()
+        fakeNeisMeals.reset()
+        clock.set(DEFAULT_NOW)
     }
 
     protected fun createSchool(
@@ -60,5 +69,9 @@ abstract class IntegrationTest {
             kind,
         )
         return id
+    }
+
+    companion object {
+        val DEFAULT_NOW: Instant = Instant.parse("2026-12-02T01:00:00Z")
     }
 }
