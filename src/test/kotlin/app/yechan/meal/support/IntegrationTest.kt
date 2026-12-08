@@ -52,6 +52,25 @@ abstract class IntegrationTest {
         clock.set(DEFAULT_NOW)
     }
 
+    protected fun createUser(
+        schoolId: UUID? = null,
+        nickname: String = "급식러",
+        email: String = "user-${UUID.randomUUID()}@example.com",
+    ): UUID {
+        val id = UUID.randomUUID()
+        jdbc.update(
+            """
+            insert into app_user (id, email, password_hash, nickname, school_id, failed_sign_ins, created_at, updated_at)
+            values (?, ?, '{noop}unused', ?, ?, 0, now(), now())
+            """.trimIndent(),
+            id,
+            email,
+            nickname,
+            schoolId,
+        )
+        return id
+    }
+
     protected fun createSchool(
         name: String,
         kind: String = "HIGH",
