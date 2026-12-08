@@ -11,6 +11,7 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.MockMvc
 import tools.jackson.databind.json.JsonMapper
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 @SpringBootTest
@@ -67,6 +68,25 @@ abstract class IntegrationTest {
             email,
             nickname,
             schoolId,
+        )
+        return id
+    }
+
+    protected fun createMeal(
+        schoolId: UUID,
+        date: LocalDate,
+        type: String = "LUNCH",
+    ): UUID {
+        val id = UUID.randomUUID()
+        jdbc.update(
+            """
+            insert into meal (id, school_id, served_on, type, dishes, raw_menu, nutrition, origin, created_at, updated_at)
+            values (?, ?, ?, ?, '[{"name":"쌀밥","allergens":[]}]', '쌀밥', '[]', '[]', now(), now())
+            """.trimIndent(),
+            id,
+            schoolId,
+            date,
+            type,
         )
         return id
     }

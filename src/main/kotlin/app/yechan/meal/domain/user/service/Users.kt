@@ -65,6 +65,10 @@ class Users(
     @Transactional(readOnly = true)
     fun get(id: UUID): UserResponse = require(id).toResponse()
 
+    @Transactional(readOnly = true)
+    fun requireSchoolId(id: UUID): UUID =
+        require(id).schoolId ?: throw BusinessException(UserErrorCode.USER_SCHOOL_REQUIRED)
+
     @Transactional
     fun rename(
         id: UUID,

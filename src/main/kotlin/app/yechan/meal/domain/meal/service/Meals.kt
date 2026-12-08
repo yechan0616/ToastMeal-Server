@@ -1,6 +1,7 @@
 package app.yechan.meal.domain.meal.service
 
 import app.yechan.meal.domain.meal.dto.MealResponse
+import app.yechan.meal.domain.meal.dto.MealSummary
 import app.yechan.meal.domain.meal.exception.MealErrorCode
 import app.yechan.meal.domain.school.service.Schools
 import app.yechan.meal.global.common.time.weekStart
@@ -30,6 +31,8 @@ class Meals(
         fetcher.ensure(school, weekStarts)
         return records.find(schoolId, from, to)
     }
+
+    fun summary(id: UUID): MealSummary = records.summary(id)
 
     private companion object {
         const val MAX_RANGE_DAYS = 31L
