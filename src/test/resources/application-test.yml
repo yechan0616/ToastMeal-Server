@@ -3,6 +3,8 @@ springdoc:
     enabled: true
 
 app:
+  school:
+    sync-on-startup: false
   neis:
     base-url: http://neis.test/hub
     api-key: test-key

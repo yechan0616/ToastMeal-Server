@@ -10,11 +10,12 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.MockMvc
 import tools.jackson.databind.json.JsonMapper
+import java.util.UUID
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfiguration::class)
+@Import(TestcontainersConfiguration::class, FakeNeisConfiguration::class)
 abstract class IntegrationTest {
     @Autowired
     protected lateinit var mockMvc: MockMvc
@@ -24,6 +25,9 @@ abstract class IntegrationTest {
 
     @Autowired
     protected lateinit var jdbc: JdbcTemplate
+
+    @Autowired
+    protected lateinit var fakeNeisSchools: FakeNeisSchoolClient
 
     @BeforeEach
     fun cleanDatabase() {
@@ -36,5 +40,25 @@ abstract class IntegrationTest {
                 String::class.java,
             )
         if (tables.isNotEmpty()) jdbc.execute("truncate table ${tables.joinToString()} cascade")
+        fakeNeisSchools.reset()
+    }
+
+    protected fun createSchool(
+        name: String,
+        kind: String = "HIGH",
+        neisCode: String = UUID.randomUUID().toString().take(7),
+    ): UUID {
+        val id = UUID.randomUUID()
+        jdbc.update(
+            """
+            insert into school (id, neis_code, office_code, name, kind, region, address, synced_at, created_at, updated_at)
+            values (?, ?, 'Q10', ?, ?, '전남광주통합특별시(전남)', '나주시', now(), now(), now())
+            """.trimIndent(),
+            id,
+            neisCode,
+            name,
+            kind,
+        )
+        return id
     }
 }
