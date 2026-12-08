@@ -1,6 +1,7 @@
 package app.yechan.meal.domain.meal.repository
 
 import app.yechan.meal.domain.meal.client.NeisMeal
+import app.yechan.meal.domain.meal.dto.Dish
 import app.yechan.meal.domain.meal.dto.MealResponse
 import app.yechan.meal.domain.meal.dto.MealSummary
 import app.yechan.meal.domain.meal.entity.MealType
@@ -113,6 +114,14 @@ class MealRepository(
                         date = rs.getObject("served_on", LocalDate::class.java),
                     )
                 },
+                id,
+            ).firstOrNull()
+
+    fun findDishes(id: UUID): List<Dish>? =
+        jdbc
+            .query(
+                "select dishes from meal where id = ?",
+                { rs, _ -> json.readValue<List<Dish>>(rs.getString("dishes")) },
                 id,
             ).firstOrNull()
 

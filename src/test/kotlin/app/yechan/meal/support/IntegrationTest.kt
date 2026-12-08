@@ -17,7 +17,12 @@ import java.util.UUID
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfiguration::class, FakeNeisConfiguration::class, MutableClockConfiguration::class)
+@Import(
+    TestcontainersConfiguration::class,
+    FakeNeisConfiguration::class,
+    FakeGeminiConfiguration::class,
+    MutableClockConfiguration::class,
+)
 abstract class IntegrationTest {
     @Autowired
     protected lateinit var mockMvc: MockMvc
@@ -37,6 +42,9 @@ abstract class IntegrationTest {
     @Autowired
     protected lateinit var clock: MutableClock
 
+    @Autowired
+    protected lateinit var fakeGemini: FakeGeminiImageClient
+
     @BeforeEach
     fun cleanDatabase() {
         val tables =
@@ -50,6 +58,7 @@ abstract class IntegrationTest {
         if (tables.isNotEmpty()) jdbc.execute("truncate table ${tables.joinToString()} cascade")
         fakeNeisSchools.reset()
         fakeNeisMeals.reset()
+        fakeGemini.reset()
         clock.set(DEFAULT_NOW)
     }
 
@@ -76,17 +85,19 @@ abstract class IntegrationTest {
         schoolId: UUID,
         date: LocalDate,
         type: String = "LUNCH",
+        dishes: String = """[{"name":"쌀밥","allergens":[]}]""",
     ): UUID {
         val id = UUID.randomUUID()
         jdbc.update(
             """
             insert into meal (id, school_id, served_on, type, dishes, raw_menu, nutrition, origin, created_at, updated_at)
-            values (?, ?, ?, ?, '[{"name":"쌀밥","allergens":[]}]', '쌀밥', '[]', '[]', now(), now())
+            values (?, ?, ?, ?, ?::jsonb, '', '[]', '[]', now(), now())
             """.trimIndent(),
             id,
             schoolId,
             date,
             type,
+            dishes,
         )
         return id
     }

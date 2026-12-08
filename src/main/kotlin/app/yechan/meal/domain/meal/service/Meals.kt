@@ -34,6 +34,8 @@ class Meals(
 
     fun summary(id: UUID): MealSummary = records.summary(id)
 
+    fun dishNames(id: UUID): List<String> = records.dishNames(id)
+
     private companion object {
         const val MAX_RANGE_DAYS = 31L
     }

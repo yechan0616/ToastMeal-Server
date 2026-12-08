@@ -34,6 +34,10 @@ class MealRecords(
     }
 
     @Transactional(readOnly = true)
+    fun dishNames(id: UUID): List<String> =
+        meals.findDishes(id)?.map { it.name } ?: throw BusinessException(MealErrorCode.MEAL_NOT_FOUND)
+
+    @Transactional(readOnly = true)
     fun summary(id: UUID): MealSummary = meals.findSummary(id) ?: throw BusinessException(MealErrorCode.MEAL_NOT_FOUND)
 
     @Transactional(readOnly = true)
