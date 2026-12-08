@@ -1,5 +1,6 @@
 package app.yechan.meal.domain.school.service
 
+import app.yechan.meal.domain.school.dto.SchoolCodes
 import app.yechan.meal.domain.school.dto.SchoolResponse
 import app.yechan.meal.domain.school.dto.SchoolUpsert
 import app.yechan.meal.domain.school.entity.School
@@ -34,6 +35,11 @@ class Schools(
     @Transactional(readOnly = true)
     fun get(id: UUID): SchoolResponse =
         schools.findById(id).orElse(null)?.toResponse() ?: throw BusinessException(SchoolErrorCode.SCHOOL_NOT_FOUND)
+
+    @Transactional(readOnly = true)
+    fun codes(id: UUID): SchoolCodes =
+        schools.findById(id).orElse(null)?.let { SchoolCodes(it.id, it.officeCode, it.neisCode) }
+            ?: throw BusinessException(SchoolErrorCode.SCHOOL_NOT_FOUND)
 
     @Transactional(readOnly = true)
     fun isEmpty(): Boolean = schools.count() == 0L
