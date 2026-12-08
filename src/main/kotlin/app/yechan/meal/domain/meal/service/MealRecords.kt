@@ -2,7 +2,10 @@ package app.yechan.meal.domain.meal.service
 
 import app.yechan.meal.domain.meal.client.NeisMeal
 import app.yechan.meal.domain.meal.dto.MealResponse
+import app.yechan.meal.domain.meal.dto.MealSummary
+import app.yechan.meal.domain.meal.exception.MealErrorCode
 import app.yechan.meal.domain.meal.repository.MealRepository
+import app.yechan.meal.global.error.BusinessException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -29,6 +32,9 @@ class MealRecords(
         meals.upsert(schoolId, fetched.associateBy { it.date to it.type }.values, at)
         meals.markFetched(schoolId, weekStarts, at)
     }
+
+    @Transactional(readOnly = true)
+    fun summary(id: UUID): MealSummary = meals.findSummary(id) ?: throw BusinessException(MealErrorCode.MEAL_NOT_FOUND)
 
     @Transactional(readOnly = true)
     fun find(

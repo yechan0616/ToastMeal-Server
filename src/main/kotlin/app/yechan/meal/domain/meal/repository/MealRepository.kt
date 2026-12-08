@@ -2,6 +2,7 @@ package app.yechan.meal.domain.meal.repository
 
 import app.yechan.meal.domain.meal.client.NeisMeal
 import app.yechan.meal.domain.meal.dto.MealResponse
+import app.yechan.meal.domain.meal.dto.MealSummary
 import app.yechan.meal.domain.meal.entity.MealType
 import org.hibernate.id.uuid.UuidVersion7Strategy
 import org.springframework.jdbc.core.JdbcTemplate
@@ -100,6 +101,20 @@ class MealRepository(
             from,
             to,
         )
+
+    fun findSummary(id: UUID): MealSummary? =
+        jdbc
+            .query(
+                "select id, school_id, served_on from meal where id = ?",
+                { rs, _ ->
+                    MealSummary(
+                        id = rs.getObject("id", UUID::class.java),
+                        schoolId = rs.getObject("school_id", UUID::class.java),
+                        date = rs.getObject("served_on", LocalDate::class.java),
+                    )
+                },
+                id,
+            ).firstOrNull()
 
     private fun newId(): UUID = UuidVersion7Strategy.INSTANCE.generateUuid(null)
 

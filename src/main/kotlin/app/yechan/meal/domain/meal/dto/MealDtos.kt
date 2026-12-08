@@ -15,6 +15,12 @@ data class MealResponse(
     val origin: List<MealFact>,
 )
 
+data class MealSummary(
+    val id: UUID,
+    val schoolId: UUID,
+    val date: LocalDate,
+)
+
 data class Dish(
     val name: String,
     val allergens: List<Int>,
