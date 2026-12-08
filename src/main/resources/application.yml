@@ -66,6 +66,8 @@ management:
       show-details: never
 
 app:
+  school:
+    sync-on-startup: true
   neis:
     base-url: https://open.neis.go.kr/hub
     api-key: ''
