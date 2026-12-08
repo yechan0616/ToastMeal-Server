@@ -1,0 +1,17 @@
+spring:
+  config:
+    import: optional:file:deploy/.env[.properties]
+  docker:
+    compose:
+      file: deploy/compose.local.yaml
+      lifecycle-management: start-only
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+app:
+  neis:
+    api-key: ${NEIS_API_KEY:}

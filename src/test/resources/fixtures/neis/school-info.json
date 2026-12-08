@@ -1,0 +1,75 @@
+{
+  "schoolInfo": [
+    {
+      "head": [
+        {
+          "list_total_count": 882
+        },
+        {
+          "RESULT": {
+            "CODE": "INFO-000",
+            "MESSAGE": "정상 처리되었습니다."
+          }
+        }
+      ]
+    },
+    {
+      "row": [
+        {
+          "ATPT_OFCDC_SC_CODE": "Q10",
+          "ATPT_OFCDC_SC_NM": "전남광주통합특별시교육청(전남)",
+          "SD_SCHUL_CODE": "8722030",
+          "SCHUL_NM": "가거도초등학교",
+          "ENG_SCHUL_NM": "Gageodo Elementary School",
+          "SCHUL_KND_SC_NM": "초등학교",
+          "LCTN_SC_NM": "전남광주통합특별시(전남)",
+          "JU_ORG_NM": "전남광주통합특별시신안교육지원청",
+          "FOND_SC_NM": "공립",
+          "ORG_RDNZC": "58866 ",
+          "ORG_RDNMA": "전남광주통합특별시 신안군 흑산면 가거도길 18-31",
+          "ORG_RDNDA": "(흑산면)",
+          "ORG_TELNO": "061-246-5064",
+          "HMPG_ADRES": "http://gageodo.es.jne.kr/",
+          "COEDU_SC_NM": "남여공학",
+          "ORG_FAXNO": "061-246-4423",
+          "HS_SC_NM": null,
+          "INDST_SPECL_CCCCL_EXST_YN": "N",
+          "HS_GNRL_BUSNS_SC_NM": "일반계",
+          "SPCLY_PURPS_HS_ORD_NM": null,
+          "ENE_BFE_SEHF_SC_NM": "전기",
+          "DGHT_SC_NM": "주간",
+          "FOND_YMD": "19481001",
+          "FOAS_MEMRD": "19481001",
+          "LOAD_DTM": "20260423"
+        },
+        {
+          "ATPT_OFCDC_SC_CODE": "Q10",
+          "ATPT_OFCDC_SC_NM": "전남광주통합특별시교육청(전남)",
+          "SD_SCHUL_CODE": "8722031",
+          "SCHUL_NM": "가거도초등학교신안흑산중학교가거도분교장",
+          "ENG_SCHUL_NM": "Shinan Huksan Junior High School Gageodo Branch School",
+          "SCHUL_KND_SC_NM": "중학교",
+          "LCTN_SC_NM": "전남광주통합특별시(전남)",
+          "JU_ORG_NM": "전남광주통합특별시신안교육지원청",
+          "FOND_SC_NM": "공립",
+          "ORG_RDNZC": "58866 ",
+          "ORG_RDNMA": "전남광주통합특별시 신안군 흑산면 가거도길 18-31",
+          "ORG_RDNDA": "(흑산면)",
+          "ORG_TELNO": "061-246-5065",
+          "HMPG_ADRES": "http://gageodo.es.jne.kr/",
+          "COEDU_SC_NM": "남여공학",
+          "ORG_FAXNO": "061-246-4423",
+          "HS_SC_NM": null,
+          "INDST_SPECL_CCCCL_EXST_YN": "N",
+          "HS_GNRL_BUSNS_SC_NM": "일반계",
+          "SPCLY_PURPS_HS_ORD_NM": null,
+          "ENE_BFE_SEHF_SC_NM": "전기",
+          "DGHT_SC_NM": "주간",
+          "FOND_YMD": "19820130",
+          "FOAS_MEMRD": "19820320",
+          "LOAD_DTM": "20260423"
+        }
+      ]
+    }
+  ]
+}
