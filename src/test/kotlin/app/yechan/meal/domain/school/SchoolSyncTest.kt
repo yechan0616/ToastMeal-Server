@@ -6,8 +6,12 @@ import app.yechan.meal.support.IntegrationTest
 import app.yechan.meal.support.neisSchool
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import java.sql.Timestamp
+import java.time.Duration
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SchoolSyncTest(
     @Autowired private val sync: SchoolSync,
@@ -74,6 +78,21 @@ class SchoolSyncTest(
         val result = sync.sync()
 
         assertEquals(SchoolSyncResult(fetched = 0, saved = 0, skipped = 0, isComplete = true), result)
+    }
+
+    @Test
+    fun `학교가 없거나 마지막 동기화가 31일보다 오래됐으면 다시 동기화할 때다`() {
+        assertTrue(sync.isStale())
+
+        val id = createSchool("나주고등학교")
+        assertFalse(sync.isStale())
+
+        jdbc.update(
+            "update school set synced_at = ? where id = ?",
+            Timestamp.from(clock.instant().minus(Duration.ofDays(32))),
+            id,
+        )
+        assertTrue(sync.isStale())
     }
 
     private fun rows(): List<Triple<String, String, String>> =

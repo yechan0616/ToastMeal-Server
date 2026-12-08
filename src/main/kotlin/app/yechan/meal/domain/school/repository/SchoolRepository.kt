@@ -27,6 +27,9 @@ interface SchoolRepository : JpaRepository<School, UUID> {
         kind: SchoolKind?,
         limit: Limit,
     ): List<School>
+
+    @Query("select max(s.syncedAt) from School s")
+    fun lastSyncedAt(): Instant?
 }
 
 @Repository

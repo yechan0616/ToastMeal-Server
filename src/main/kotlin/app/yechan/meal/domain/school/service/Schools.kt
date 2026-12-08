@@ -42,7 +42,7 @@ class Schools(
             ?: throw BusinessException(SchoolErrorCode.SCHOOL_NOT_FOUND)
 
     @Transactional(readOnly = true)
-    fun isEmpty(): Boolean = schools.count() == 0L
+    fun lastSyncedAt(): Instant? = schools.lastSyncedAt()
 
     @Transactional
     fun upsert(
