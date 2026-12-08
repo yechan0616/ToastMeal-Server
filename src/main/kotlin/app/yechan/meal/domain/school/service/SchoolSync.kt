@@ -26,9 +26,15 @@ class SchoolSync(
     private val running = AtomicBoolean(false)
 
     @EventListener(ApplicationReadyEvent::class)
-    fun syncIfEmpty() {
-        if (!properties.syncOnStartup || !schools.isEmpty()) return
+    fun syncIfStale() {
+        if (!properties.syncOnStartup || !isStale()) return
         Thread.ofVirtual().name("school-sync").start { sync() }
+    }
+
+    // Also catches a missed monthly run, and the single seeded school of a fresh local database.
+    fun isStale(): Boolean {
+        val last = schools.lastSyncedAt() ?: return true
+        return Duration.between(last, clock.instant()) > STALE_AFTER
     }
 
     @Scheduled(cron = "0 0 4 1 * *", zone = "Asia/Seoul")
@@ -97,6 +103,8 @@ class SchoolSync(
         )
     }
 }
+
+private val STALE_AFTER: Duration = Duration.ofDays(31)
 
 data class SchoolSyncResult(
     val fetched: Int,
