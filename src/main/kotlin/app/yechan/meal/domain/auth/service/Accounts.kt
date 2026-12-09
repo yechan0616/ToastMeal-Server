@@ -1,6 +1,8 @@
 package app.yechan.meal.domain.auth.service
 
+import app.yechan.meal.domain.auth.client.EmailCodeSender
 import app.yechan.meal.domain.auth.dto.SessionResponse
+import app.yechan.meal.domain.auth.entity.EmailCodePurpose
 import app.yechan.meal.domain.auth.exception.AuthErrorCode
 import app.yechan.meal.domain.user.dto.Account
 import app.yechan.meal.domain.user.dto.Email
@@ -17,20 +19,49 @@ import java.util.UUID
 class Accounts(
     private val users: Users,
     private val sessions: UserSessions,
+    private val emailCodes: EmailCodes,
+    private val emailCodeSender: EmailCodeSender,
     private val passwordEncoder: PasswordEncoder,
     private val clock: Clock,
 ) {
     private val dummyHash: String by lazy { checkNotNull(passwordEncoder.encode("timing-equalizer-password")) }
 
-    @Transactional
+    // Outside a transaction: the code is saved first, then sent.
+    // A reset for an unknown email ends quietly so the endpoint does not reveal who is registered.
+    fun sendEmailCode(
+        email: String,
+        purpose: EmailCodePurpose,
+    ) {
+        val parsed = parseEmail(email)
+        when (purpose) {
+            EmailCodePurpose.SIGN_UP -> requireAvailable(parsed)
+            EmailCodePurpose.RESET_PASSWORD -> users.findAccount(parsed) ?: return
+        }
+        emailCodeSender.send(parsed, purpose, emailCodes.issue(parsed, purpose))
+    }
+
+    fun verifyEmailCode(
+        email: String,
+        purpose: EmailCodePurpose,
+        code: String,
+    ) {
+        emailCodes.verify(parseEmail(email), purpose, code)
+    }
+
+    // Every other check runs before the code is used up, so a typo elsewhere does not cost the code.
+    // Wrong codes must still be counted, hence no rollback for business failures.
+    @Transactional(noRollbackFor = [BusinessException::class])
     fun signUp(
         email: String,
         password: String,
         nickname: String,
+        code: String,
     ): SessionResponse {
-        val parsed = Email.parse(email) ?: throw BusinessException(AuthErrorCode.AUTH_EMAIL_INVALID)
+        val parsed = parseEmail(email)
         requireStrong(password, parsed)
-        if (users.isEmailTaken(parsed)) throw BusinessException(AuthErrorCode.AUTH_EMAIL_TAKEN)
+        users.requireValidNickname(nickname)
+        requireAvailable(parsed)
+        emailCodes.consume(parsed, EmailCodePurpose.SIGN_UP, code)
         val user = users.register(parsed, encode(password), nickname)
         val session = sessions.open(user.id)
         return SessionResponse(session.token, session.expiresAt, user)
@@ -67,6 +98,22 @@ class Accounts(
         sessions.closeOthers(userId, sessionId)
     }
 
+    // Proving the email also lifts a sign-in lock; every session is closed.
+    @Transactional(noRollbackFor = [BusinessException::class])
+    fun resetPassword(
+        email: String,
+        code: String,
+        newPassword: String,
+    ) {
+        val parsed = parseEmail(email)
+        requireStrong(newPassword, parsed)
+        emailCodes.consume(parsed, EmailCodePurpose.RESET_PASSWORD, code)
+        val account = users.findAccount(parsed) ?: throw BusinessException(AuthErrorCode.AUTH_EMAIL_CODE_INVALID)
+        users.changePassword(account.id, encode(newPassword))
+        users.recordSignIn(account.id)
+        sessions.closeAll(account.id)
+    }
+
     @Transactional(noRollbackFor = [BusinessException::class])
     fun delete(
         userId: UUID,
@@ -88,6 +135,13 @@ class Accounts(
             users.recordFailedSignIn(account.id, now, MAX_ATTEMPTS, LOCK_DURATION)
             throw BusinessException(failure)
         }
+    }
+
+    private fun parseEmail(email: String): Email =
+        Email.parse(email) ?: throw BusinessException(AuthErrorCode.AUTH_EMAIL_INVALID)
+
+    private fun requireAvailable(email: Email) {
+        if (users.isEmailTaken(email)) throw BusinessException(AuthErrorCode.AUTH_EMAIL_TAKEN)
     }
 
     private fun requireStrong(

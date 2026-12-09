@@ -35,10 +35,10 @@ class SecurityConfig(
             }.authorizeHttpRequests {
                 it.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 it.requestMatchers(HttpMethod.GET, "$API/public/**").permitAll()
-                it.requestMatchers(HttpMethod.POST, "$API/auth/sign-up", "$API/auth/sign-in").permitAll()
+                it.requestMatchers(HttpMethod.POST, *AUTH_FLOWS).permitAll()
                 it.requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                 it.requestMatchers("/error").permitAll()
-                it.requestMatchers("$API/public/**", "$API/auth/sign-up", "$API/auth/sign-in").denyAll()
+                it.requestMatchers("$API/public/**", *AUTH_FLOWS).denyAll()
                 it.requestMatchers("$API/**").hasRole(USER_ROLE)
                 it.anyRequest().denyAll()
             }.build()
@@ -46,5 +46,13 @@ class SecurityConfig(
     companion object {
         const val USER_ROLE = "USER"
         private const val API = "/api/v1"
+        private val AUTH_FLOWS =
+            arrayOf(
+                "$API/auth/sign-up",
+                "$API/auth/sign-in",
+                "$API/auth/email-codes",
+                "$API/auth/email-codes/verify",
+                "$API/auth/password-reset",
+            )
     }
 }

@@ -53,8 +53,14 @@ class SecurityConfigTest(
     }
 
     @Test
-    fun `가입과 로그인은 토큰 없이 들어온다`() {
-        listOf("/api/v1/auth/sign-up", "/api/v1/auth/sign-in").forEach { path ->
+    fun `가입·로그인·인증코드·비밀번호 재설정은 토큰 없이 들어온다`() {
+        listOf(
+            "/api/v1/auth/sign-up",
+            "/api/v1/auth/sign-in",
+            "/api/v1/auth/email-codes",
+            "/api/v1/auth/email-codes/verify",
+            "/api/v1/auth/password-reset",
+        ).forEach { path ->
             mockMvc.post(path).andExpect {
                 status { isNotFound() }
             }

@@ -2,9 +2,12 @@ package app.yechan.meal.domain.auth.controller
 
 import app.yechan.meal.domain.auth.dto.ChangePasswordRequest
 import app.yechan.meal.domain.auth.dto.DeleteAccountRequest
+import app.yechan.meal.domain.auth.dto.ResetPasswordRequest
+import app.yechan.meal.domain.auth.dto.SendEmailCodeRequest
 import app.yechan.meal.domain.auth.dto.SessionResponse
 import app.yechan.meal.domain.auth.dto.SignInRequest
 import app.yechan.meal.domain.auth.dto.SignUpRequest
+import app.yechan.meal.domain.auth.dto.VerifyEmailCodeRequest
 import app.yechan.meal.domain.auth.service.Accounts
 import app.yechan.meal.domain.auth.service.UserSessions
 import app.yechan.meal.global.security.AuthenticatedUser
@@ -24,6 +27,30 @@ class AuthController(
     private val accounts: Accounts,
     private val sessions: UserSessions,
 ) {
+    @PostMapping("/api/v1/auth/email-codes")
+    fun sendEmailCode(
+        @Valid @RequestBody request: SendEmailCodeRequest,
+    ): ResponseEntity<Unit> {
+        accounts.sendEmailCode(request.email, checkNotNull(request.purpose))
+        return ResponseEntity.noContent().build()
+    }
+
+    @PostMapping("/api/v1/auth/email-codes/verify")
+    fun verifyEmailCode(
+        @Valid @RequestBody request: VerifyEmailCodeRequest,
+    ): ResponseEntity<Unit> {
+        accounts.verifyEmailCode(request.email, checkNotNull(request.purpose), checkNotNull(request.code))
+        return ResponseEntity.noContent().build()
+    }
+
+    @PostMapping("/api/v1/auth/password-reset")
+    fun resetPassword(
+        @Valid @RequestBody request: ResetPasswordRequest,
+    ): ResponseEntity<Unit> {
+        accounts.resetPassword(request.email, checkNotNull(request.code), checkNotNull(request.newPassword))
+        return ResponseEntity.noContent().build()
+    }
+
     @PostMapping("/api/v1/auth/sign-up")
     fun signUp(
         @Valid @RequestBody request: SignUpRequest,
@@ -31,7 +58,14 @@ class AuthController(
         ResponseEntity
             .created(URI.create("/api/v1/me"))
             .cacheControl(CacheControl.noStore())
-            .body(accounts.signUp(request.email, checkNotNull(request.password), checkNotNull(request.nickname)))
+            .body(
+                accounts.signUp(
+                    request.email,
+                    checkNotNull(request.password),
+                    checkNotNull(request.nickname),
+                    checkNotNull(request.code),
+                ),
+            )
 
     @PostMapping("/api/v1/auth/sign-in")
     fun signIn(

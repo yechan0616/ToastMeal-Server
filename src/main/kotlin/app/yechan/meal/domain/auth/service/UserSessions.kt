@@ -68,6 +68,11 @@ class UserSessions(
     }
 
     @Transactional
+    fun closeAll(userId: UUID) {
+        sessions.deleteByUserId(userId)
+    }
+
+    @Transactional
     fun deleteInactive(): Int {
         val now = clock.instant()
         return sessions.deleteInactive(now, now.minus(properties.session.idleTimeout))

@@ -21,6 +21,7 @@ import java.util.UUID
     TestcontainersConfiguration::class,
     FakeNeisConfiguration::class,
     FakeGeminiConfiguration::class,
+    FakeEmailCodeSenderConfiguration::class,
     MutableClockConfiguration::class,
 )
 abstract class IntegrationTest {
@@ -45,6 +46,9 @@ abstract class IntegrationTest {
     @Autowired
     protected lateinit var fakeGemini: FakeGeminiImageClient
 
+    @Autowired
+    protected lateinit var fakeMail: FakeEmailCodeSender
+
     @BeforeEach
     fun cleanDatabase() {
         val tables =
@@ -59,6 +63,7 @@ abstract class IntegrationTest {
         fakeNeisSchools.reset()
         fakeNeisMeals.reset()
         fakeGemini.reset()
+        fakeMail.reset()
         clock.set(DEFAULT_NOW)
     }
 
