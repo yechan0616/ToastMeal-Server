@@ -18,6 +18,10 @@ interface UserSessionRepository : JpaRepository<UserSession, UUID> {
     ): Int
 
     @Modifying
+    @Query("delete from UserSession s where s.userId = :userId")
+    fun deleteByUserId(userId: UUID): Int
+
+    @Modifying
     @Query("delete from UserSession s where s.expiresAt <= :now or s.lastUsedAt <= :idleCutoff")
     fun deleteInactive(
         now: Instant,

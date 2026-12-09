@@ -23,6 +23,10 @@ class Users(
     @Transactional(readOnly = true)
     fun isEmailTaken(email: Email): Boolean = users.existsByEmail(email.value)
 
+    fun requireValidNickname(nickname: String) {
+        Nickname.parse(nickname) ?: throw BusinessException(UserErrorCode.USER_NICKNAME_INVALID)
+    }
+
     @Transactional
     fun register(
         email: Email,

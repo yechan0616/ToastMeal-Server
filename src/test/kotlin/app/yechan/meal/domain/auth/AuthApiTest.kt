@@ -264,14 +264,29 @@ class AuthApiTest : IntegrationTest() {
             }.andExpect { status { isUnauthorized() } }
     }
 
+    // Asks for a code first, like the app does; a refused request (taken, too soon) reuses the last code.
     private fun signUp(
         email: String,
         password: String,
         nickname: String,
-    ) = mockMvc.post("/api/v1/auth/sign-up") {
-        contentType = MediaType.APPLICATION_JSON
-        content = json.writeValueAsString(mapOf("email" to email, "password" to password, "nickname" to nickname))
+    ): ResultActionsDsl {
+        sendCode(email)
+        val normalized = email.trim().lowercase()
+        val code = fakeMail.lastCode(normalized) ?: "000000"
+        return mockMvc.post("/api/v1/auth/sign-up") {
+            contentType = MediaType.APPLICATION_JSON
+            content =
+                json.writeValueAsString(
+                    mapOf("email" to email, "password" to password, "nickname" to nickname, "code" to code),
+                )
+        }
     }
+
+    private fun sendCode(email: String) =
+        mockMvc.post("/api/v1/auth/email-codes") {
+            contentType = MediaType.APPLICATION_JSON
+            content = json.writeValueAsString(mapOf("email" to email, "purpose" to "sign-up"))
+        }
 
     private fun signIn(
         email: String,
