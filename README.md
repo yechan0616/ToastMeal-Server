@@ -20,9 +20,6 @@ Backend server for ToastMeal. See [ToastMeal-client](https://github.com/yechan06
 
 ### Architecture
 
-<!-- TODO: architecture diagram -->
-_Diagram: TODO_
-
 The Expo app calls a REST API with an opaque Bearer token; the server is the only component that talks to NEIS (schools, meals) and Gemini (tray images), and it stores everything in PostgreSQL. Code is split into domain packages (`school`, `meal`, `auth`, `user`, `rating`, `tray`, `post`) plus a shared `global` package, and each domain depends one way: `controller → service → repository / entity`.
 
 ### Technical highlights
@@ -79,9 +76,6 @@ ToastMeal의 백엔드 서버입니다. 프로젝트 소개는 [ToastMeal-client
 | 기타 | Gradle 9 (Kotlin DSL), springdoc-openapi, Argon2id, JUnit 5, Testcontainers, ArchUnit, ktlint (Spotless), NEIS 교육정보 개방 포털, Google Gemini |
 
 ### 아키텍처
-
-<!-- TODO: architecture diagram -->
-_다이어그램: TODO_
 
 Expo 앱은 불투명 Bearer 토큰으로 REST API를 호출하고, NEIS(학교·급식)와 Gemini(급식판 이미지)는 서버만 호출하며, 데이터는 모두 PostgreSQL에 저장합니다. 코드는 도메인 패키지(`school`, `meal`, `auth`, `user`, `rating`, `tray`, `post`)와 공통 `global` 패키지로 나뉘고, 도메인마다 `controller → service → repository / entity` 한 방향으로만 의존합니다.
 
